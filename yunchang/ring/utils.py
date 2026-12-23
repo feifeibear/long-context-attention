@@ -10,8 +10,11 @@ __all__ = [
     "update_out_and_lse",
 ]
 
+# PyTorch 2.16 removed torch.jit.script.
+script = getattr(torch.jit, "script", lambda fn: fn)
 
-@torch.jit.script
+
+@script
 def _update_out_and_lse(
     out: torch.Tensor,
     lse: torch.Tensor,
@@ -98,7 +101,7 @@ def ring_npu_attention_out_update(
     return attn_out, softmax_max, softmax_sum
 
 
-@torch.jit.script
+@script
 def flatten_varlen_lse(lse, cu_seqlens):
     new_lse = []
     for i in range(len(cu_seqlens) - 1):
@@ -107,7 +110,7 @@ def flatten_varlen_lse(lse, cu_seqlens):
     return torch.cat(new_lse, dim=1)
 
 
-@torch.jit.script
+@script
 def unflatten_varlen_lse(lse, cu_seqlens, max_seqlen: int):
     num_seq = len(cu_seqlens) - 1
     num_head = lse.shape[-2]

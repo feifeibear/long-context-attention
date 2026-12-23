@@ -10,6 +10,7 @@ if HAS_FLASH_ATTN:
 from .utils import (
     RingComm,
     update_out_and_lse,
+    script,
 )
 
 try:
@@ -42,7 +43,7 @@ def get_half_index(cu_seqlens, *, front: bool):
     return index
 
 
-@torch.jit.script
+@script
 def get_half_lse(lse, cu_seqlens, *, front: bool):
     new_lse = torch.empty(
         (lse.shape[0], lse.shape[1], lse.shape[2] // 2),
